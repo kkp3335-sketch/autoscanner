@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08111f">
+  <title>오토스캐너 pro — 직원 전용 앱 설치</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #08111f;
+      --card: #0e1b2e;
+      --line: #1d3654;
+      --text: #edf6ff;
+      --muted: #9fb4cc;
+      --cyan: #33d6f5;
+      --cyan-deep: #0ea5c6;
+      --danger: #ff8b8b;
+    }
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      background:
+        radial-gradient(900px 420px at 15% -10%, rgba(51, 214, 245, 0.20), transparent 60%),
+        linear-gradient(180deg, #08111f 0%, #060d17 100%);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      justify-content: center;
+      padding: 22px 16px calc(22px + env(safe-area-inset-bottom));
+    }
+    .wrap { width: 100%; max-width: 460px; }
+    .card {
+      background: linear-gradient(180deg, rgba(16, 31, 51, 0.96), rgba(10, 21, 36, 0.96));
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 28px 22px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(51, 214, 245, 0.04) inset;
+      text-align: center;
+    }
+    .mark {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 16px;
+      border-radius: 17px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, rgba(51, 214, 245, 0.20), rgba(51, 214, 245, 0.05));
+      border: 1px solid rgba(51, 214, 245, 0.45);
+    }
+    .mark svg { width: 30px; height: 30px; }
+    .eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+    .lead {
+      margin: 9px 0 24px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .state {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 54px;
+      padding: 14px 16px;
+      border: 0;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #5be4fb, #20bfe2);
+      color: #04121c;
+      font-family: inherit;
+      font-size: 16.5px;
+      font-weight: 800;
+      line-height: 1.35;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(32, 191, 226, 0.24);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn.retry {
+      background: transparent;
+      color: var(--cyan);
+      border: 1px solid rgba(51, 214, 245, 0.55);
+      box-shadow: none;
+    }
+    .error {
+      margin: 0 0 14px;
+      padding: 12px 13px;
+      border-radius: 12px;
+      background: rgba(255, 139, 139, 0.09);
+      border: 1px solid rgba(255, 139, 139, 0.28);
+      color: var(--danger);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .guide {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(29, 54, 84, 0.9);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+    .guide p { margin: 0; }
+    footer {
+      margin-top: 18px;
+      text-align: center;
+      color: #637a94;
+      font-size: 11.5px;
+      letter-spacing: 0.04em;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="card" aria-live="polite">
+      <div class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#5be4fb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3 4.5 6v5.3c0 4.6 3.1 7.9 7.5 9.7 4.4-1.8 7.5-5.1 7.5-9.7V6L12 3Z"/>
+          <path d="m8.7 12.2 2.2 2.2 4.4-4.6"/>
+        </svg>
+      </div>
+      <div class="eyebrow">직원 전용 앱 설치</div>
+      <h1>오토스캐너 pro</h1>
+      <p class="lead">최신 설치 파일을 확인해 바로 내려받으세요.</p>
+
+      <p id="loading" class="state">최신 버전 확인 중…</p>
+      <p id="error" class="error" role="alert" hidden>최신 버전을 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.</p>
+      <a id="download" class="btn" href="#" hidden>최신 버전 다운로드</a>
+      <button id="retry" class="btn retry" type="button" hidden>다시 시도</button>
+
+      <div class="guide">
+        <p>다운로드 후 APK 파일을 눌러 설치해 주세요.</p>
+        <p>사번과 인증으로 로그인합니다.</p>
+      </div>
+    </section>
+    <footer>오토스캐너 pro</footer>
+  </main>
+
+  <script>
+    (function () {
+      var RPC_URL = 'https://eccuzdefwbxglyvcwkee.supabase.co/rest/v1/rpc/check_app_update';
+      var API_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVjY3V6ZGVmd2J4Z2x5dmN3a2VlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjUzMDEsImV4cCI6MjExMzM0MTMwMX0.AUlq5Mfly_kBWTWVD07v8ktIaHMrKhL4nn2YruTQEXI';
+      var loadingEl = document.getElementById('loading');
+      var downloadEl = document.getElementById('download');
+      var retryEl = document.getElementById('retry');
+      var errorEl = document.getElementById('error');
+
+      function showLoading() {
+        loadingEl.hidden = false;
+        downloadEl.hidden = true;
+        retryEl.hidden = true;
+        errorEl.hidden = true;
+      }
+
+      function showError() {
+        loadingEl.hidden = true;
+        downloadEl.hidden = true;
+        errorEl.hidden = false;
+        retryEl.hidden = false;
+      }
+
+      function load() {
+        showLoading();
+        fetch(RPC_URL, {
+          method: 'POST',
+          headers: {
+            'apikey': API_KEY,
+            'Authorization': 'Bearer ' + API_KEY,
+            'Content-Type': 'application/json'
+          },
+          body: '{}',
+          cache: 'no-store'
+        }).then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        }).then(function (data) {
+          var version = String((data && data.version_name) || '').trim().replace(/^v/i, '');
+          var url = String((data && data.apk_url) || '').trim();
+          if (!data || data.ok !== true || !version || !/^https:\/\//.test(url)) {
+            throw new Error('invalid response');
+          }
+          downloadEl.textContent = '최신 버전 (v' + version + ') 다운로드';
+          downloadEl.href = url;
+          loadingEl.hidden = true;
+          errorEl.hidden = true;
+          retryEl.hidden = true;
+          downloadEl.hidden = false;
+        }).catch(function () {
+          showError();
+        });
+      }
+
+      retryEl.addEventListener('click', load);
+      load();
+    })();
+  </script>
+</body>
+</html>
