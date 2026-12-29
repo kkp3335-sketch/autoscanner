@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#08111f">
+  <meta name="robots" content="noindex, nofollow">
   <title>오토스캐너 pro — 직원 전용 앱 설치</title>
   <style>
     :root {
@@ -96,11 +97,49 @@
       -webkit-tap-highlight-color: transparent;
     }
     .btn:active { transform: translateY(1px); }
+    .btn[disabled] { opacity: 0.6; cursor: default; box-shadow: none; }
     .btn.retry {
       background: transparent;
       color: var(--cyan);
       border: 1px solid rgba(51, 214, 245, 0.55);
       box-shadow: none;
+    }
+    .code-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 0 0 14px;
+    }
+    .code-input {
+      width: 100%;
+      min-height: 54px;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(8, 17, 31, 0.85);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-align: center;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .code-input::placeholder {
+      color: #5f7690;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+    .code-input:focus {
+      border-color: rgba(51, 214, 245, 0.75);
+      box-shadow: 0 0 0 3px rgba(51, 214, 245, 0.14);
+    }
+    .unlocked {
+      margin: 0 0 14px;
+      color: var(--cyan);
+      font-size: 13.5px;
+      font-weight: 700;
     }
     .error {
       margin: 0 0 14px;
@@ -142,12 +181,20 @@
       </div>
       <div class="eyebrow">직원 전용 앱 설치</div>
       <h1>오토스캐너 pro</h1>
-      <p class="lead">최신 설치 파일을 확인해 바로 내려받으세요.</p>
+      <p class="lead">설치 코드를 입력하면 최신 설치 파일을 내려받을 수 있습니다.</p>
 
-      <p id="loading" class="state">최신 버전 확인 중…</p>
-      <p id="error" class="error" role="alert" hidden>최신 버전을 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.</p>
-      <a id="download" class="btn" href="#" hidden>최신 버전 다운로드</a>
-      <button id="retry" class="btn retry" type="button" hidden>다시 시도</button>
+      <div id="gate">
+        <form id="codeForm" class="code-form" autocomplete="off" novalidate>
+          <input id="codeInput" class="code-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="설치 코드 입력" aria-label="설치 코드" required>
+          <button id="checkBtn" class="btn" type="submit">확인</button>
+        </form>
+        <p id="error" class="error" role="alert" hidden></p>
+      </div>
+
+      <div id="unlocked" hidden>
+        <p class="unlocked">✓ 코드 확인 완료</p>
+        <a id="download" class="btn" href="#" hidden>최신 버전 다운로드</a>
+      </div>
 
       <div class="guide">
         <p>다운로드 후 APK 파일을 눌러 설치해 주세요.</p>
@@ -159,29 +206,44 @@
 
   <script>
     (function () {
-      var RPC_URL = 'https://eccuzdefwbxglyvcwkee.supabase.co/rest/v1/rpc/check_app_update';
+      var RPC_URL = 'https://eccuzdefwbxglyvcwkee.supabase.co/rest/v1/rpc/get_install_apk';
       var API_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVjY3V6ZGVmd2J4Z2x5dmN3a2VlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3NjUzMDEsImV4cCI6MjExMzM0MTMwMX0.AUlq5Mfly_kBWTWVD07v8ktIaHMrKhL4nn2YruTQEXI';
-      var loadingEl = document.getElementById('loading');
-      var downloadEl = document.getElementById('download');
-      var retryEl = document.getElementById('retry');
+      var formEl = document.getElementById('codeForm');
+      var inputEl = document.getElementById('codeInput');
+      var checkBtn = document.getElementById('checkBtn');
+      var gateEl = document.getElementById('gate');
       var errorEl = document.getElementById('error');
+      var unlockedEl = document.getElementById('unlocked');
+      var downloadEl = document.getElementById('download');
+      var checking = false;
 
-      function showLoading() {
-        loadingEl.hidden = false;
-        downloadEl.hidden = true;
-        retryEl.hidden = true;
-        errorEl.hidden = true;
-      }
-
-      function showError() {
-        loadingEl.hidden = true;
-        downloadEl.hidden = true;
+      function showError(message) {
+        errorEl.textContent = message;
         errorEl.hidden = false;
-        retryEl.hidden = false;
       }
 
-      function load() {
-        showLoading();
+      function resetButton() {
+        checking = false;
+        checkBtn.disabled = false;
+        checkBtn.textContent = '확인';
+      }
+
+      formEl.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        if (checking) return;
+
+        var code = String(inputEl.value || '').trim();
+        if (!code) {
+          showError('설치 코드를 입력해 주세요.');
+          inputEl.focus();
+          return;
+        }
+
+        errorEl.hidden = true;
+        checking = true;
+        checkBtn.disabled = true;
+        checkBtn.textContent = '확인 중…';
+
         fetch(RPC_URL, {
           method: 'POST',
           headers: {
@@ -189,30 +251,37 @@
             'Authorization': 'Bearer ' + API_KEY,
             'Content-Type': 'application/json'
           },
-          body: '{}',
+          body: JSON.stringify({ p_code: code }),
           cache: 'no-store'
         }).then(function (res) {
-          if (!res.ok) throw new Error('HTTP ' + res.status);
+          if (!res.ok) throw new Error('network');
           return res.json();
         }).then(function (data) {
-          var version = String((data && data.version_name) || '').trim().replace(/^v/i, '');
-          var url = String((data && data.apk_url) || '').trim();
-          if (!data || data.ok !== true || !version || !/^https:\/\//.test(url)) {
-            throw new Error('invalid response');
+          if (!data || data.ok !== true) {
+            showError(String((data && data.error) || '코드가 일치하지 않습니다.'));
+            inputEl.value = '';
+            inputEl.focus();
+            resetButton();
+            return;
+          }
+          var version = String(data.version_name || '').trim().replace(/^v/i, '');
+          var url = String(data.apk_url || '').trim();
+          if (!version || !/^https:\/\//.test(url)) {
+            showError('등록된 설치 파일을 확인하지 못했습니다.');
+            resetButton();
+            return;
           }
           downloadEl.textContent = '최신 버전 (v' + version + ') 다운로드';
           downloadEl.href = url;
-          loadingEl.hidden = true;
-          errorEl.hidden = true;
-          retryEl.hidden = true;
+          gateEl.hidden = true;
+          unlockedEl.hidden = false;
           downloadEl.hidden = false;
+          resetButton();
         }).catch(function () {
-          showError();
+          showError('연결에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+          resetButton();
         });
-      }
-
-      retryEl.addEventListener('click', load);
-      load();
+      });
     })();
   </script>
 </body>
